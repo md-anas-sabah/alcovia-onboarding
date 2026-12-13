@@ -1,36 +1,24 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Alcovia Onboarding & Engagement Engine
 
-## Getting Started
+Zero-touch student onboarding and engagement engine built with Next.js App Router, TypeScript, Tailwind, Supabase Postgres, Luxon (`Asia/Kolkata`), and a standalone Node.js outbox worker.
 
-First, run the development server:
+## Setup
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Copy `.env.example` to `.env` and fill in `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `ADMIN_ACCESS_KEY`.
+3. Apply both SQL migrations in `supabase/migrations/` (`202612120001_initial_onboarding.sql` and `202612120002_full_onboarding.sql`) via the Supabase SQL Editor (or `supabase db push`).
+4. Run the web app and worker in separate terminals:
+   ```bash
+   npm run dev
+   npm run worker
+   ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Key Assumptions & Defaults
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Enrollment convergence**: Both payment webhooks and admin trial grants supply a stable `enrollment_key` (e.g., `enr_aarav_sharma`) plus an `event_id` dedupe key so duplicate callbacks or repeated clicks never create a second onboarding.
+- **Quiet hours & reminders**: Notifications are allowed from **8:00 AM inclusive to 8:00 PM exclusive IST**. Default reminder interval is **4 hours**, escalating after **3 reminders** and stopping after **6 reminders**.
+- **Idempotency & replay**: Outbox jobs carry a deterministic `delivery_key` and write a `delivery_receipts` row before completion; a real provider would use equivalent idempotency keys or webhook reconciliation.
+- **Security**: Parent onboarding tokens are 32-byte random values stored as SHA-256 hashes; `/admin` and `/api/admin/*` require `ADMIN_ACCESS_KEY`.
