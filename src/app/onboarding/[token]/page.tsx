@@ -2,6 +2,10 @@ import { validateParentToken } from '@/lib/onboarding-service'
 import { formatIst } from '@/lib/scheduling'
 import ParentFormClient from './ParentFormClient'
 
+// This route reads per-request data (token param + database lookup), so it
+// must render dynamically rather than being statically prerendered.
+export const instant = false
+
 export default async function ParentOnboardingPage({
   params,
 }: {

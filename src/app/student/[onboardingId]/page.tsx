@@ -2,6 +2,10 @@ import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import { BranchingRule, QuestionItem } from '@/lib/questionnaire'
 import StudentAppClient from './StudentAppClient'
 
+// This route reads per-request data (onboardingId param + database lookup), so
+// it must render dynamically rather than being statically prerendered.
+export const instant = false
+
 export default async function StudentAppPage({
   params,
 }: {
