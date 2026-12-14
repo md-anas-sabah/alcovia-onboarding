@@ -15,6 +15,7 @@ Zero-touch student onboarding and engagement engine built with Next.js App Route
    npm run dev
    npm run worker
    ```
+5. Open `http://localhost:3000/admin` and unlock with `ADMIN_ACCESS_KEY` (default: `alcovia-admin-dev-key`).
 
 ## Key Assumptions & Defaults
 
