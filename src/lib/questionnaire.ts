@@ -19,7 +19,8 @@ export function getVisibleQuestions(
 ): QuestionItem[] {
   const hidden = new Set<string>()
   for (const rule of rules) {
-    if (answers[rule.if_question_id] === rule.equals_value) {
+    const val = answers[rule.if_question_id]
+    if (!val || val === rule.equals_value) {
       for (const qid of rule.hide_question_ids) {
         hidden.add(qid)
       }
